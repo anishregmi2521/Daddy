@@ -1,0 +1,1865 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IT Training Group Database Dashboard</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+      }
+
+      header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .nav-tabs {
+        display: flex;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        flex-wrap: wrap;
+      }
+
+      .nav-tabs button {
+        flex: 1;
+        min-width: 150px;
+        padding: 15px 20px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 500;
+        color: #495057;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+      }
+
+      .nav-tabs button:hover {
+        background: #e9ecef;
+        color: #667eea;
+      }
+
+      .nav-tabs button.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+        background: white;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Dashboard Stats */
+      .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .stat-card h3 {
+        font-size: 0.9em;
+        opacity: 0.9;
+        margin-bottom: 10px;
+      }
+
+      .stat-card .value {
+        font-size: 2.5em;
+        font-weight: bold;
+      }
+
+      /* Forms */
+      .form-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border-left: 4px solid #667eea;
+      }
+
+      .form-section h3 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-group label {
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+        font-size: 0.95em;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-family: inherit;
+        font-size: 0.95em;
+        transition: border-color 0.3s ease;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.95em;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #5a6268;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+        padding: 8px 15px;
+        font-size: 0.9em;
+      }
+
+      .btn-danger:hover {
+        background: #c82333;
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #218838;
+      }
+
+      /* Tables */
+      .table-responsive {
+        overflow-x: auto;
+        margin-top: 20px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+      }
+
+      thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+      }
+
+      th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border: 1px solid #dee2e6;
+      }
+
+      td {
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        color: #666;
+      }
+
+      tbody tr {
+        transition: background 0.2s ease;
+      }
+
+      tbody tr:hover {
+        background: #f8f9fa;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #f9f9f9;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+      }
+
+      .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 500;
+      }
+
+      .status-teaching {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-research {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .status-active {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-inactive {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      /* Search bar */
+      .search-bar {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .search-bar input {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 0.95em;
+      }
+
+      /* Loading spinner */
+      .loading {
+        text-align: center;
+        padding: 30px;
+        color: #667eea;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Alert messages */
+      .alert {
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+
+      .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .alert-info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 15px;
+      }
+
+      .modal-header h2 {
+        color: #333;
+      }
+
+      .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5em;
+        cursor: pointer;
+        color: #999;
+      }
+
+      .close-btn:hover {
+        color: #333;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .nav-tabs {
+          flex-direction: column;
+        }
+
+        .nav-tabs button {
+          border-bottom: none;
+          border-left: 3px solid transparent;
+        }
+
+        .nav-tabs button.active {
+          border-left-color: #667eea;
+          border-bottom: none;
+        }
+
+        .stats-container {
+          grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        table {
+          font-size: 0.9em;
+        }
+
+        th,
+        td {
+          padding: 10px;
+        }
+
+        header h1 {
+          font-size: 1.8em;
+        }
+      }
+
+      .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+      }
+
+      .no-data p {
+        font-size: 1.1em;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: #999;
+      }
+
+      .empty-state svg {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+      }
+
+      footer {
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        padding: 20px;
+        text-align: center;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🎓 IT Training Group Database</h1>
+        <p>Comprehensive Database Management System for Training Programs</p>
+      </header>
+
+      <div class="nav-tabs">
+        <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="instructors">Instructors</button>
+        <button class="nav-btn" data-tab="courses">Courses</button>
+        <button class="nav-btn" data-tab="trainees">Trainees</button>
+        <button class="nav-btn" data-tab="sessions">Sessions</button>
+        <button class="nav-btn" data-tab="teams">Teams</button>
+        <button class="nav-btn" data-tab="enrollments">Enrollments</button>
+      </div>
+
+      <div class="content">
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content active">
+          <h2>Dashboard Overview</h2>
+          <div class="stats-container" id="statsContainer">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p>Loading statistics...</p>
+            </div>
+          </div>
+          <div id="dashboardCharts"></div>
+        </div>
+
+        <!-- INSTRUCTORS TAB -->
+        <div id="instructors" class="tab-content">
+          <h2>Instructors Management</h2>
+
+          <div class="form-section">
+            <h3>Add New Instructor</h3>
+            <form id="instructorForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Name</label>
+                  <input type="text" id="instrName" required />
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" id="instrEmail" required />
+                </div>
+                <div class="form-group">
+                  <label>Specialization</label>
+                  <input type="text" id="instrSpecialization" required />
+                </div>
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="tel" id="instrPhone" />
+                </div>
+                <div class="form-group">
+                  <label>Status</label>
+                  <select id="instrStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Teaching">Teaching</option>
+                    <option value="Research">Research</option>
+                  </select>
+                </div>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">
+                  Add Instructor
+                </button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="instructorAlert"></div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="instructorSearch"
+              placeholder="Search instructors by name or specialization..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table id="instructorsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Specialization</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="instructorsBody">
+                <tr>
+                  <td colspan="7" class="no-data">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- COURSES TAB -->
+        <div id="courses" class="tab-content">
+          <h2>Courses Management</h2>
+
+          <div class="form-section">
+            <h3>Add New Course</h3>
+            <form id="courseForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Course Name</label>
+                  <input type="text" id="courseName" required />
+                </div>
+                <div class="form-group">
+                  <label>Duration (weeks)</label>
+                  <input type="number" id="courseDuration" min="1" required />
+                </div>
+                <div class="form-group">
+                  <label>Level</label>
+                  <select id="courseLevel" required>
+                    <option value="">Select Level</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="courseDescription"></textarea>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">Add Course</button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="courseAlert"></div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="courseSearch"
+              placeholder="Search courses..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table id="coursesTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Course Name</th>
+                  <th>Level</th>
+                  <th>Duration (weeks)</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="coursesBody">
+                <tr>
+                  <td colspan="6" class="no-data">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TRAINEES TAB -->
+        <div id="trainees" class="tab-content">
+          <h2>Trainees Management</h2>
+
+          <div class="form-section">
+            <h3>Add New Trainee</h3>
+            <form id="traineeForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Name</label>
+                  <input type="text" id="traineeName" required />
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" id="traineeEmail" required />
+                </div>
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="tel" id="traineePhone" />
+                </div>
+                <div class="form-group">
+                  <label>Company</label>
+                  <input type="text" id="traineeCompany" />
+                </div>
+                <div class="form-group">
+                  <label>Status</label>
+                  <select id="traineeStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">Add Trainee</button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="traineeAlert"></div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="traineeSearch"
+              placeholder="Search trainees..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table id="traineesTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Company</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="traineesBody">
+                <tr>
+                  <td colspan="7" class="no-data">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SESSIONS TAB -->
+        <div id="sessions" class="tab-content">
+          <h2>Training Sessions Management</h2>
+
+          <div class="form-section">
+            <h3>Add New Session</h3>
+            <form id="sessionForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Session Name</label>
+                  <input type="text" id="sessionName" required />
+                </div>
+                <div class="form-group">
+                  <label>Course</label>
+                  <select id="sessionCourse" required>
+                    <option value="">Select Course</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Start Date</label>
+                  <input type="date" id="sessionStart" required />
+                </div>
+                <div class="form-group">
+                  <label>End Date</label>
+                  <input type="date" id="sessionEnd" required />
+                </div>
+                <div class="form-group">
+                  <label>Max Capacity (≤100)</label>
+                  <input
+                    type="number"
+                    id="sessionCapacity"
+                    min="1"
+                    max="100"
+                    value="100"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Location</label>
+                  <input type="text" id="sessionLocation" required />
+                </div>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">Add Session</button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="sessionAlert"></div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="sessionSearch"
+              placeholder="Search sessions..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table id="sessionsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Session Name</th>
+                  <th>Course</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Capacity</th>
+                  <th>Enrolled</th>
+                  <th>Status</th>
+                  <th>Location</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsBody">
+                <tr>
+                  <td colspan="10" class="no-data">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TEAMS TAB -->
+        <div id="teams" class="tab-content">
+          <h2>Teaching Teams Management</h2>
+
+          <div class="form-section">
+            <h3>Add New Teaching Team</h3>
+            <form id="teamForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Team Name</label>
+                  <input type="text" id="teamName" required />
+                </div>
+                <div class="form-group">
+                  <label>Course</label>
+                  <select id="teamCourse" required>
+                    <option value="">Select Course</option>
+                  </select>
+                </div>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">Create Team</button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="teamAlert"></div>
+
+          <div class="form-section">
+            <h3>Add Instructor to Team</h3>
+            <form id="teamMemberForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Team</label>
+                  <select id="teamMemberTeam" required>
+                    <option value="">Select Team</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Instructor</label>
+                  <select id="teamMemberInstructor" required>
+                    <option value="">Select Instructor</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Role</label>
+                  <select id="teamMemberRole" required>
+                    <option value="">Select Role</option>
+                    <option value="Lead Instructor">Lead Instructor</option>
+                    <option value="Co-Instructor">Co-Instructor</option>
+                  </select>
+                </div>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">Add Member</button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="teamMemberAlert"></div>
+
+          <div class="search-bar">
+            <input type="text" id="teamSearch" placeholder="Search teams..." />
+          </div>
+
+          <div class="table-responsive">
+            <table id="teamsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Team Name</th>
+                  <th>Course</th>
+                  <th>Members Count</th>
+                  <th>Members</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teamsBody">
+                <tr>
+                  <td colspan="6" class="no-data">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ENROLLMENTS TAB -->
+        <div id="enrollments" class="tab-content">
+          <h2>Enrollments Management</h2>
+
+          <div class="form-section">
+            <h3>Enroll Trainee in Course</h3>
+            <form id="enrollmentForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Trainee</label>
+                  <select id="enrollmentTrainee" required>
+                    <option value="">Select Trainee</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Course</label>
+                  <select id="enrollmentCourse" required>
+                    <option value="">Select Course</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Session</label>
+                  <select id="enrollmentSession" required>
+                    <option value="">Select Session</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Status</label>
+                  <select id="enrollmentStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Enrolled">Enrolled</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Dropped">Dropped</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Grade (0-100)</label>
+                  <input type="number" id="enrollmentGrade" min="0" max="100" />
+                </div>
+                <div class="form-group">
+                  <label>Attendance (%)</label>
+                  <input
+                    type="number"
+                    id="enrollmentAttendance"
+                    min="0"
+                    max="100"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn-primary">
+                  Add Enrollment
+                </button>
+                <button type="reset" class="btn-secondary">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="enrollmentAlert"></div>
+
+          <div class="search-bar">
+            <input
+              type="text"
+              id="enrollmentSearch"
+              placeholder="Search enrollments..."
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table id="enrollmentsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Trainee</th>
+                  <th>Course</th>
+                  <th>Session</th>
+                  <th>Status</th>
+                  <th>Grade</th>
+                  <th>Attendance</th>
+                  <th>Enrollment Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="enrollmentsBody">
+                <tr>
+                  <td colspan="9" class="no-data">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <p>
+          &copy; 2026 IT Training Group Database System. All rights reserved.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // API Base URL
+      const API_BASE = "http://localhost:3000/api";
+
+      // Tab switching
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tabName = btn.dataset.tab;
+          switchTab(tabName);
+        });
+      });
+
+      function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll(".tab-content").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        // Show selected tab
+        document.getElementById(tabName).classList.add("active");
+        document
+          .querySelector(`[data-tab="${tabName}"]`)
+          .classList.add("active");
+
+        // Load data for the tab
+        if (tabName === "dashboard") loadDashboard();
+        else if (tabName === "instructors") loadInstructors();
+        else if (tabName === "courses") loadCourses();
+        else if (tabName === "trainees") loadTrainees();
+        else if (tabName === "sessions") loadSessions();
+        else if (tabName === "teams") loadTeams();
+        else if (tabName === "enrollments") loadEnrollments();
+      }
+
+      // Show alert
+      function showAlert(elementId, message, type) {
+        const alertDiv = document.getElementById(elementId);
+        alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        setTimeout(() => {
+          alertDiv.innerHTML = "";
+        }, 4000);
+      }
+
+      // DASHBOARD
+      async function loadDashboard() {
+        try {
+          const response = await fetch(`${API_BASE}/dashboard/stats`);
+          const stats = await response.json();
+
+          const statCards = `
+                    <div class="stat-card">
+                        <h3>Total Instructors</h3>
+                        <div class="value">${stats[0]?.instructor_count || 0}</div>
+                        <p>/ 10 Maximum</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Courses</h3>
+                        <div class="value">${stats[0]?.course_count || 0}</div>
+                        <p>/ 4 Available</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Trainees</h3>
+                        <div class="value">${stats[0]?.trainee_count || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Sessions</h3>
+                        <div class="value">${stats[0]?.session_count || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Enrollments</h3>
+                        <div class="value">${stats[0]?.enrollment_count || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Teaching Teams</h3>
+                        <div class="value">${stats[0]?.team_count || 0}</div>
+                    </div>
+                `;
+
+          document.getElementById("statsContainer").innerHTML = statCards;
+        } catch (error) {
+          console.error("Error loading dashboard:", error);
+          document.getElementById("statsContainer").innerHTML = `
+                    <div class="alert alert-error">Error loading dashboard data</div>
+                `;
+        }
+      }
+
+      // INSTRUCTORS
+      async function loadInstructors() {
+        try {
+          const response = await fetch(`${API_BASE}/instructors`);
+          let instructors = await response.json();
+          instructors = instructors.data || [];
+
+          let html = "";
+          if (instructors.length === 0) {
+            html =
+              '<tr><td colspan="7" class="no-data">No instructors found</td></tr>';
+          } else {
+            html = instructors
+              .map(
+                (instr) => `
+                        <tr>
+                            <td>${instr.instructor_id}</td>
+                            <td>${instr.name}</td>
+                            <td>${instr.email || "-"}</td>
+                            <td>${instr.specialization}</td>
+                            <td>${instr.phone || "-"}</td>
+                            <td><span class="status-badge status-${instr.status.toLowerCase()}">${instr.status}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-danger" onclick="deleteInstructor(${instr.instructor_id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+              )
+              .join("");
+          }
+          document.getElementById("instructorsBody").innerHTML = html;
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("instructorsBody").innerHTML =
+            '<tr><td colspan="7" class="no-data">Error loading data</td></tr>';
+        }
+      }
+
+      document
+        .getElementById("instructorForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/instructors`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: document.getElementById("instrName").value,
+                email: document.getElementById("instrEmail").value,
+                specialization: document.getElementById("instrSpecialization")
+                  .value,
+                phone: document.getElementById("instrPhone").value,
+                status: document.getElementById("instrStatus").value,
+              }),
+            });
+
+            if (response.ok) {
+              showAlert(
+                "instructorAlert",
+                "Instructor added successfully!",
+                "success",
+              );
+              document.getElementById("instructorForm").reset();
+              loadInstructors();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "instructorAlert",
+                error.error || "Error adding instructor",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("instructorAlert", "Error adding instructor", "error");
+          }
+        });
+
+      async function deleteInstructor(id) {
+        if (confirm("Are you sure you want to delete this instructor?")) {
+          try {
+            const response = await fetch(`${API_BASE}/instructors/${id}`, {
+              method: "DELETE",
+            });
+
+            if (response.ok) {
+              showAlert(
+                "instructorAlert",
+                "Instructor deleted successfully!",
+                "success",
+              );
+              loadInstructors();
+            }
+          } catch (error) {
+            showAlert("instructorAlert", "Error deleting instructor", "error");
+          }
+        }
+      }
+
+      // Search instructors
+      document
+        .getElementById("instructorSearch")
+        ?.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          document.querySelectorAll("#instructorsBody tr").forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+          });
+        });
+
+      // COURSES
+      async function loadCourses() {
+        try {
+          const response = await fetch(`${API_BASE}/courses`);
+          const result = await response.json();
+          const courses = result.data || [];
+
+          // Populate course selects
+          let courseOptions = '<option value="">Select Course</option>';
+          courses.forEach((course) => {
+            courseOptions += `<option value="${course.course_id}">${course.course_name}</option>`;
+          });
+          document.getElementById("sessionCourse").innerHTML = courseOptions;
+          document.getElementById("teamCourse").innerHTML = courseOptions;
+          document.getElementById("enrollmentCourse").innerHTML = courseOptions;
+
+          let html = "";
+          if (courses.length === 0) {
+            html =
+              '<tr><td colspan="6" class="no-data">No courses found</td></tr>';
+          } else {
+            html = courses
+              .map(
+                (course) => `
+                        <tr>
+                            <td>${course.course_id}</td>
+                            <td>${course.course_name}</td>
+                            <td>${course.level || "-"}</td>
+                            <td>${course.duration || "-"}</td>
+                            <td>${course.description ? course.description.substring(0, 50) + "..." : "-"}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-danger" onclick="deleteCourse(${course.course_id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+              )
+              .join("");
+          }
+          document.getElementById("coursesBody").innerHTML = html;
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("coursesBody").innerHTML =
+            '<tr><td colspan="6" class="no-data">Error loading data</td></tr>';
+        }
+      }
+
+      document
+        .getElementById("courseForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/courses`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                courseName: document.getElementById("courseName").value,
+                duration: parseInt(
+                  document.getElementById("courseDuration").value,
+                ),
+                level: document.getElementById("courseLevel").value,
+                description: document.getElementById("courseDescription").value,
+              }),
+            });
+
+            if (response.ok) {
+              showAlert("courseAlert", "Course added successfully!", "success");
+              document.getElementById("courseForm").reset();
+              loadCourses();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "courseAlert",
+                error.error || "Error adding course",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("courseAlert", "Error adding course", "error");
+          }
+        });
+
+      async function deleteCourse(id) {
+        if (confirm("Are you sure you want to delete this course?")) {
+          try {
+            const response = await fetch(`${API_BASE}/courses/${id}`, {
+              method: "DELETE",
+            });
+
+            if (response.ok) {
+              showAlert(
+                "courseAlert",
+                "Course deleted successfully!",
+                "success",
+              );
+              loadCourses();
+            }
+          } catch (error) {
+            showAlert("courseAlert", "Error deleting course", "error");
+          }
+        }
+      }
+
+      document
+        .getElementById("courseSearch")
+        ?.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          document.querySelectorAll("#coursesBody tr").forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+          });
+        });
+
+      // TRAINEES
+      async function loadTrainees() {
+        try {
+          const response = await fetch(`${API_BASE}/trainees`);
+          let trainees = await response.json();
+          trainees = trainees.data || [];
+
+          // Populate trainee select
+          let traineeOptions = '<option value="">Select Trainee</option>';
+          trainees.forEach((trainee) => {
+            traineeOptions += `<option value="${trainee.trainee_id}">${trainee.name}</option>`;
+          });
+          document.getElementById("enrollmentTrainee").innerHTML =
+            traineeOptions;
+
+          let html = "";
+          if (trainees.length === 0) {
+            html =
+              '<tr><td colspan="7" class="no-data">No trainees found</td></tr>';
+          } else {
+            html = trainees
+              .map(
+                (trainee) => `
+                        <tr>
+                            <td>${trainee.trainee_id}</td>
+                            <td>${trainee.name}</td>
+                            <td>${trainee.email}</td>
+                            <td>${trainee.phone || "-"}</td>
+                            <td>${trainee.company || "-"}</td>
+                            <td><span class="status-badge status-${trainee.status?.toLowerCase()}">${trainee.status || "Active"}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-danger" onclick="deleteTrainee(${trainee.trainee_id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+              )
+              .join("");
+          }
+          document.getElementById("traineesBody").innerHTML = html;
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("traineesBody").innerHTML =
+            '<tr><td colspan="7" class="no-data">Error loading data</td></tr>';
+        }
+      }
+
+      document
+        .getElementById("traineeForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/trainees`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: document.getElementById("traineeName").value,
+                email: document.getElementById("traineeEmail").value,
+                phone: document.getElementById("traineePhone").value,
+                company: document.getElementById("traineeCompany").value,
+                status: document.getElementById("traineeStatus").value,
+              }),
+            });
+
+            if (response.ok) {
+              showAlert(
+                "traineeAlert",
+                "Trainee added successfully!",
+                "success",
+              );
+              document.getElementById("traineeForm").reset();
+              loadTrainees();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "traineeAlert",
+                error.error || "Error adding trainee",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("traineeAlert", "Error adding trainee", "error");
+          }
+        });
+
+      async function deleteTrainee(id) {
+        if (confirm("Are you sure you want to delete this trainee?")) {
+          try {
+            const response = await fetch(`${API_BASE}/trainees/${id}`, {
+              method: "DELETE",
+            });
+
+            if (response.ok) {
+              showAlert(
+                "traineeAlert",
+                "Trainee deleted successfully!",
+                "success",
+              );
+              loadTrainees();
+            }
+          } catch (error) {
+            showAlert("traineeAlert", "Error deleting trainee", "error");
+          }
+        }
+      }
+
+      document
+        .getElementById("traineeSearch")
+        ?.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          document.querySelectorAll("#traineesBody tr").forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+          });
+        });
+
+      // TRAINING SESSIONS
+      async function loadSessions() {
+        try {
+          const response = await fetch(`${API_BASE}/training-sessions`);
+          let sessions = await response.json();
+          sessions = sessions.data || [];
+
+          // Populate session select
+          let sessionOptions = '<option value="">Select Session</option>';
+          sessions.forEach((session) => {
+            sessionOptions += `<option value="${session.session_id}">${session.session_name}</option>`;
+          });
+          document.getElementById("enrollmentSession").innerHTML =
+            sessionOptions;
+
+          let html = "";
+          if (sessions.length === 0) {
+            html =
+              '<tr><td colspan="10" class="no-data">No sessions found</td></tr>';
+          } else {
+            html = sessions
+              .map(
+                (session) => `
+                        <tr>
+                            <td>${session.session_id}</td>
+                            <td>${session.session_name}</td>
+                            <td>${session.course_name}</td>
+                            <td>${new Date(session.start_date).toLocaleDateString()}</td>
+                            <td>${new Date(session.end_date).toLocaleDateString()}</td>
+                            <td>${session.max_capacity}</td>
+                            <td>${session.current_enrollment || 0}</td>
+                            <td><span class="status-badge status-${session.status?.toLowerCase() || "scheduled"}">${session.status || "Scheduled"}</span></td>
+                            <td>${session.location}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-danger" onclick="deleteSession(${session.session_id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+              )
+              .join("");
+          }
+          document.getElementById("sessionsBody").innerHTML = html;
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("sessionsBody").innerHTML =
+            '<tr><td colspan="10" class="no-data">Error loading data</td></tr>';
+        }
+      }
+
+      document
+        .getElementById("sessionForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/training-sessions`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                sessionName: document.getElementById("sessionName").value,
+                courseId: parseInt(
+                  document.getElementById("sessionCourse").value,
+                ),
+                startDate: document.getElementById("sessionStart").value,
+                endDate: document.getElementById("sessionEnd").value,
+                maxCapacity: parseInt(
+                  document.getElementById("sessionCapacity").value,
+                ),
+                location: document.getElementById("sessionLocation").value,
+              }),
+            });
+
+            if (response.ok) {
+              showAlert(
+                "sessionAlert",
+                "Session added successfully!",
+                "success",
+              );
+              document.getElementById("sessionForm").reset();
+              loadSessions();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "sessionAlert",
+                error.error || "Error adding session",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("sessionAlert", "Error adding session", "error");
+          }
+        });
+
+      async function deleteSession(id) {
+        if (confirm("Are you sure you want to delete this session?")) {
+          try {
+            const response = await fetch(
+              `${API_BASE}/training-sessions/${id}`,
+              {
+                method: "DELETE",
+              },
+            );
+
+            if (response.ok) {
+              showAlert(
+                "sessionAlert",
+                "Session deleted successfully!",
+                "success",
+              );
+              loadSessions();
+            }
+          } catch (error) {
+            showAlert("sessionAlert", "Error deleting session", "error");
+          }
+        }
+      }
+
+      document
+        .getElementById("sessionSearch")
+        ?.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          document.querySelectorAll("#sessionsBody tr").forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+          });
+        });
+
+      // TEACHING TEAMS
+      async function loadTeams() {
+        try {
+          const response = await fetch(`${API_BASE}/teaching-teams`);
+          let teams = await response.json();
+          teams = teams.data || [];
+
+          // Populate team selects
+          let teamOptions = '<option value="">Select Team</option>';
+          teams.forEach((team) => {
+            teamOptions += `<option value="${team.team_id}">${team.team_name}</option>`;
+          });
+          document.getElementById("teamMemberTeam").innerHTML = teamOptions;
+
+          // Load instructors
+          const instrResponse = await fetch(`${API_BASE}/instructors`);
+          let instructors = await instrResponse.json();
+          instructors = instructors.data || [];
+
+          let instrOptions = '<option value="">Select Instructor</option>';
+          instructors.forEach((instr) => {
+            instrOptions += `<option value="${instr.instructor_id}">${instr.name}</option>`;
+          });
+          document.getElementById("teamMemberInstructor").innerHTML =
+            instrOptions;
+
+          let html = "";
+          if (teams.length === 0) {
+            html =
+              '<tr><td colspan="6" class="no-data">No teams found</td></tr>';
+          } else {
+            html = teams
+              .map(
+                (team) => `
+                        <tr>
+                            <td>${team.team_id}</td>
+                            <td>${team.team_name}</td>
+                            <td>${team.course_name}</td>
+                            <td>${team.member_count || 0}</td>
+                            <td>${team.members || "-"}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-danger" onclick="deleteTeam(${team.team_id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+              )
+              .join("");
+          }
+          document.getElementById("teamsBody").innerHTML = html;
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("teamsBody").innerHTML =
+            '<tr><td colspan="6" class="no-data">Error loading data</td></tr>';
+        }
+      }
+
+      document
+        .getElementById("teamForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/teaching-teams`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                teamName: document.getElementById("teamName").value,
+                courseId: parseInt(document.getElementById("teamCourse").value),
+              }),
+            });
+
+            if (response.ok) {
+              showAlert("teamAlert", "Team created successfully!", "success");
+              document.getElementById("teamForm").reset();
+              loadTeams();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "teamAlert",
+                error.error || "Error creating team",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("teamAlert", "Error creating team", "error");
+          }
+        });
+
+      document
+        .getElementById("teamMemberForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/team-members`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                teamId: parseInt(
+                  document.getElementById("teamMemberTeam").value,
+                ),
+                instructorId: parseInt(
+                  document.getElementById("teamMemberInstructor").value,
+                ),
+                role: document.getElementById("teamMemberRole").value,
+              }),
+            });
+
+            if (response.ok) {
+              showAlert(
+                "teamMemberAlert",
+                "Team member added successfully!",
+                "success",
+              );
+              document.getElementById("teamMemberForm").reset();
+              loadTeams();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "teamMemberAlert",
+                error.error || "Error adding team member",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("teamMemberAlert", "Error adding team member", "error");
+          }
+        });
+
+      async function deleteTeam(id) {
+        if (confirm("Are you sure you want to delete this team?")) {
+          try {
+            const response = await fetch(`${API_BASE}/teaching-teams/${id}`, {
+              method: "DELETE",
+            });
+
+            if (response.ok) {
+              showAlert("teamAlert", "Team deleted successfully!", "success");
+              loadTeams();
+            }
+          } catch (error) {
+            showAlert("teamAlert", "Error deleting team", "error");
+          }
+        }
+      }
+
+      document.getElementById("teamSearch")?.addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase();
+        document.querySelectorAll("#teamsBody tr").forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          row.style.display = text.includes(query) ? "" : "none";
+        });
+      });
+
+      // ENROLLMENTS
+      async function loadEnrollments() {
+        try {
+          const response = await fetch(`${API_BASE}/enrollments`);
+          const enrollments = await response.json();
+
+          let html = "";
+          if (enrollments.length === 0) {
+            html =
+              '<tr><td colspan="9" class="no-data">No enrollments found</td></tr>';
+          } else {
+            html = enrollments
+              .map(
+                (enrollment) => `
+                        <tr>
+                            <td>${enrollment.enrollment_id}</td>
+                            <td>${enrollment.trainee_name}</td>
+                            <td>${enrollment.course_name}</td>
+                            <td>${enrollment.session_name}</td>
+                            <td><span class="status-badge">${enrollment.completion_status}</span></td>
+                            <td>${enrollment.grade || "-"}</td>
+                            <td>${enrollment.attendance || 0}%</td>
+                            <td>${new Date(enrollment.enrollment_date).toLocaleDateString()}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-danger" onclick="deleteEnrollment(${enrollment.enrollment_id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+              )
+              .join("");
+          }
+          document.getElementById("enrollmentsBody").innerHTML = html;
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("enrollmentsBody").innerHTML =
+            '<tr><td colspan="9" class="no-data">Error loading data</td></tr>';
+        }
+      }
+
+      document
+        .getElementById("enrollmentForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const response = await fetch(`${API_BASE}/enrollments`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                traineeId: parseInt(
+                  document.getElementById("enrollmentTrainee").value,
+                ),
+                courseId: parseInt(
+                  document.getElementById("enrollmentCourse").value,
+                ),
+                sessionId: parseInt(
+                  document.getElementById("enrollmentSession").value,
+                ),
+                completionStatus:
+                  document.getElementById("enrollmentStatus").value,
+                grade: document.getElementById("enrollmentGrade").value
+                  ? parseInt(document.getElementById("enrollmentGrade").value)
+                  : null,
+                attendance: parseInt(
+                  document.getElementById("enrollmentAttendance").value,
+                ),
+              }),
+            });
+
+            if (response.ok) {
+              showAlert(
+                "enrollmentAlert",
+                "Enrollment created successfully!",
+                "success",
+              );
+              document.getElementById("enrollmentForm").reset();
+              loadEnrollments();
+            } else {
+              const error = await response.json();
+              showAlert(
+                "enrollmentAlert",
+                error.error || "Error creating enrollment",
+                "error",
+              );
+            }
+          } catch (error) {
+            showAlert("enrollmentAlert", "Error creating enrollment", "error");
+          }
+        });
+
+      async function deleteEnrollment(id) {
+        if (confirm("Are you sure you want to delete this enrollment?")) {
+          try {
+            const response = await fetch(`${API_BASE}/enrollments/${id}`, {
+              method: "DELETE",
+            });
+
+            if (response.ok) {
+              showAlert(
+                "enrollmentAlert",
+                "Enrollment deleted successfully!",
+                "success",
+              );
+              loadEnrollments();
+            }
+          } catch (error) {
+            showAlert("enrollmentAlert", "Error deleting enrollment", "error");
+          }
+        }
+      }
+
+      document
+        .getElementById("enrollmentSearch")
+        ?.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          document.querySelectorAll("#enrollmentsBody tr").forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+          });
+        });
+
+      // Initial load
+      loadDashboard();
+    </script>
+  </body>
+</html>
