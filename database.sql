@@ -15,22 +15,31 @@ CREATE TABLE Instructor (
     instructor_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL,
     specialization VARCHAR(50),
-    status ENUM('Teaching', 'Research') NOT NULL
+    status ENUM('Teaching', 'Research') NOT NULL,
+    email VARCHAR(50) UNIQUE,
+    phone VARCHAR(15)
 );
 
 -- Course Table
 CREATE TABLE Course (
     course_id INT PRIMARY KEY AUTO_INCREMENT,
     course_name VARCHAR(50) NOT NULL,
-    duration INT
+    description TEXT,
+    duration INT,
+    level ENUM('Beginner', 'Intermediate', 'Advanced')
 );
 
 -- Training_Session Table
 CREATE TABLE Training_Session (
     session_id INT PRIMARY KEY AUTO_INCREMENT,
+    course_id INT NOT NULL,
+    session_name VARCHAR(100),
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    max_trainees INT DEFAULT 100 CHECK (max_trainees <= 100)
+    max_trainees INT DEFAULT 100 CHECK (max_trainees <= 100),
+    location VARCHAR(100),
+    status ENUM('Scheduled', 'Ongoing', 'Completed'),
+    FOREIGN KEY (course_id) REFERENCES Course(course_id) ON DELETE CASCADE
 );
 
 -- Trainee Table
@@ -38,13 +47,18 @@ CREATE TABLE Trainee (
     trainee_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL,
     email VARCHAR(50) UNIQUE,
-    phone VARCHAR(15)
+    phone VARCHAR(15),
+    company VARCHAR(100),
+    registration_date DATE,
+    status ENUM('Active', 'Inactive')
 );
 
 -- Teaching_Team Table
 CREATE TABLE Teaching_Team (
     team_id INT PRIMARY KEY AUTO_INCREMENT,
+    team_name VARCHAR(100),
     course_id INT NOT NULL,
+    created_date DATE,
     FOREIGN KEY (course_id) REFERENCES Course(course_id) ON DELETE CASCADE
 );
 
@@ -52,6 +66,8 @@ CREATE TABLE Teaching_Team (
 CREATE TABLE Instructor_Team (
     instructor_id INT NOT NULL,
     team_id INT NOT NULL,
+    role ENUM('Lead Instructor', 'Co-Instructor'),
+    join_date DATE,
     PRIMARY KEY (instructor_id, team_id),
     FOREIGN KEY (instructor_id) REFERENCES Instructor(instructor_id) ON DELETE CASCADE,
     FOREIGN KEY (team_id) REFERENCES Teaching_Team(team_id) ON DELETE CASCADE
@@ -63,6 +79,10 @@ CREATE TABLE Enrollment (
     trainee_id INT NOT NULL,
     course_id INT NOT NULL,
     session_id INT NOT NULL,
+    enrollment_date DATE,
+    completion_status ENUM('Enrolled', 'In Progress', 'Completed', 'Dropped'),
+    grade INT,
+    attendance DECIMAL(5,2),
     FOREIGN KEY (trainee_id) REFERENCES Trainee(trainee_id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES Course(course_id) ON DELETE CASCADE,
     FOREIGN KEY (session_id) REFERENCES Training_Session(session_id) ON DELETE CASCADE,
