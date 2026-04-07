@@ -49,7 +49,7 @@ CREATE TABLE Trainee (
     email VARCHAR(50) UNIQUE,
     phone VARCHAR(15),
     company VARCHAR(100),
-    registration_date DATE,
+    registration_date DATE DEFAULT (CURRENT_DATE),
     status ENUM('Active', 'Inactive')
 );
 
@@ -58,7 +58,7 @@ CREATE TABLE Teaching_Team (
     team_id INT PRIMARY KEY AUTO_INCREMENT,
     team_name VARCHAR(100),
     course_id INT NOT NULL,
-    created_date DATE,
+    created_date DATE DEFAULT (CURRENT_DATE),
     FOREIGN KEY (course_id) REFERENCES Course(course_id) ON DELETE CASCADE
 );
 
@@ -67,7 +67,7 @@ CREATE TABLE Instructor_Team (
     instructor_id INT NOT NULL,
     team_id INT NOT NULL,
     role ENUM('Lead Instructor', 'Co-Instructor'),
-    join_date DATE,
+    join_date DATE DEFAULT (CURRENT_DATE),
     PRIMARY KEY (instructor_id, team_id),
     FOREIGN KEY (instructor_id) REFERENCES Instructor(instructor_id) ON DELETE CASCADE,
     FOREIGN KEY (team_id) REFERENCES Teaching_Team(team_id) ON DELETE CASCADE
@@ -79,7 +79,7 @@ CREATE TABLE Enrollment (
     trainee_id INT NOT NULL,
     course_id INT NOT NULL,
     session_id INT NOT NULL,
-    enrollment_date DATE,
+    enrollment_date DATE DEFAULT (CURRENT_DATE),
     completion_status ENUM('Enrolled', 'In Progress', 'Completed', 'Dropped'),
     grade INT,
     attendance DECIMAL(5,2),
@@ -160,8 +160,8 @@ INSERT INTO Instructor (name, specialization, status) VALUES
 ('I', 'AI', 'Research'),
 ('J', 'Cloud', 'Research');
 
-INSERT INTO Training_Session (start_date, end_date, max_trainees) VALUES
-('2026-01-01', '2026-03-01', 100);
+INSERT INTO Training_Session (course_id, start_date, end_date, max_trainees) VALUES
+(1, '2026-01-01', '2026-03-01', 100);
 
 INSERT INTO Trainee (name, email, phone) VALUES
 ('Anish', 'anish@mail.com', '9999999999');

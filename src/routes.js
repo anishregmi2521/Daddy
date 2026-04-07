@@ -38,8 +38,13 @@ const router = express.Router();
 
 // ===== DASHBOARD STATS =====
 router.get("/api/dashboard/stats", async (req, res) => {
-  const result = await getDashboardStats();
-  res.json({ success: true, data: result });
+  try {
+    const result = await getDashboardStats();
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error("Dashboard error:", error);
+    res.status(500).json({ success: false, error: error.message });
+  }
 });
 
 // ===== INSTRUCTORS =====

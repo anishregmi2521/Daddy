@@ -3,7 +3,7 @@ import { queryDatabase } from "./database.js";
 // INSTRUCTOR QUERIES
 export async function getAllInstructors() {
   return queryDatabase(
-    "SELECT instructor_id, name, specialization, status FROM Instructor ORDER BY instructor_id",
+    "SELECT instructor_id, name, specialization, status, email, phone FROM Instructor ORDER BY instructor_id",
   );
 }
 
@@ -21,8 +21,8 @@ export async function addInstructor(
   phone,
 ) {
   return queryDatabase(
-    "INSERT INTO Instructor (name, specialization, status) VALUES (?, ?, ?)",
-    [name, specialization, status],
+    "INSERT INTO Instructor (name, specialization, status, email, phone) VALUES (?, ?, ?, ?, ?)",
+    [name, specialization, status, email, phone],
   );
 }
 
@@ -35,8 +35,8 @@ export async function updateInstructor(
   phone,
 ) {
   return queryDatabase(
-    "UPDATE Instructor SET name = ?, specialization = ?, status = ? WHERE instructor_id = ?",
-    [name, specialization, status, id],
+    "UPDATE Instructor SET name = ?, specialization = ?, status = ?, email = ?, phone = ? WHERE instructor_id = ?",
+    [name, specialization, status, email, phone, id],
   );
 }
 
@@ -47,7 +47,7 @@ export async function deleteInstructor(id) {
 // COURSE QUERIES
 export async function getAllCourses() {
   return queryDatabase(
-    "SELECT course_id, course_name, duration FROM Course ORDER BY course_id",
+    "SELECT course_id, course_name, description, duration, level FROM Course ORDER BY course_id",
   );
 }
 
@@ -57,8 +57,8 @@ export async function getCourseById(id) {
 
 export async function addCourse(courseName, description, duration, level) {
   return queryDatabase(
-    "INSERT INTO Course (course_name, duration) VALUES (?, ?)",
-    [courseName, duration],
+    "INSERT INTO Course (course_name, description, duration, level) VALUES (?, ?, ?, ?)",
+    [courseName, description, duration, level],
   );
 }
 
@@ -70,8 +70,8 @@ export async function updateCourse(
   level,
 ) {
   return queryDatabase(
-    "UPDATE Course SET course_name = ?, duration = ? WHERE course_id = ?",
-    [courseName, duration, id],
+    "UPDATE Course SET course_name = ?, description = ?, duration = ?, level = ? WHERE course_id = ?",
+    [courseName, description, duration, level, id],
   );
 }
 
@@ -82,7 +82,7 @@ export async function deleteCourse(id) {
 // TRAINEE QUERIES
 export async function getAllTrainees() {
   return queryDatabase(
-    "SELECT trainee_id, name, email, phone FROM Trainee ORDER BY trainee_id",
+    "SELECT trainee_id, name, email, phone, company, status FROM Trainee ORDER BY trainee_id",
   );
 }
 
@@ -92,15 +92,15 @@ export async function getTraineeById(id) {
 
 export async function addTrainee(name, email, phone, company, status) {
   return queryDatabase(
-    "INSERT INTO Trainee (name, email, phone) VALUES (?, ?, ?)",
-    [name, email, phone],
+    "INSERT INTO Trainee (name, email, phone, company, status) VALUES (?, ?, ?, ?, ?)",
+    [name, email, phone, company, status],
   );
 }
 
 export async function updateTrainee(id, name, email, phone, company, status) {
   return queryDatabase(
-    "UPDATE Trainee SET name = ?, email = ?, phone = ? WHERE trainee_id = ?",
-    [name, email, phone, id],
+    "UPDATE Trainee SET name = ?, email = ?, phone = ?, company = ?, status = ? WHERE trainee_id = ?",
+    [name, email, phone, company, status, id],
   );
 }
 
@@ -111,9 +111,7 @@ export async function deleteTrainee(id) {
 // TRAINING SESSION QUERIES
 export async function getAllTrainingSessions() {
   return queryDatabase(
-    `SELECT ts.session_id, ts.start_date, ts.end_date, ts.max_trainees as max_capacity
-     FROM Training_Session ts
-     ORDER BY ts.session_id`,
+    "SELECT ts.session_id, ts.course_id, ts.session_name, ts.start_date, ts.end_date, ts.max_trainees as max_capacity, ts.location, ts.status FROM Training_Session ts ORDER BY ts.session_id",
   );
 }
 
@@ -133,8 +131,8 @@ export async function addTrainingSession(
   status,
 ) {
   return queryDatabase(
-    "INSERT INTO Training_Session (start_date, end_date, max_trainees) VALUES (?, ?, ?)",
-    [startDate, endDate, maxTrainees],
+    "INSERT INTO Training_Session (course_id, session_name, start_date, end_date, max_trainees, location, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    [courseId, sessionName, startDate, endDate, maxTrainees, location, status],
   );
 }
 
@@ -149,8 +147,17 @@ export async function updateTrainingSession(
   status,
 ) {
   return queryDatabase(
-    "UPDATE Training_Session SET start_date = ?, end_date = ?, max_trainees = ? WHERE session_id = ?",
-    [startDate, endDate, maxTrainees, id],
+    "UPDATE Training_Session SET course_id = ?, session_name = ?, start_date = ?, end_date = ?, max_trainees = ?, location = ?, status = ? WHERE session_id = ?",
+    [
+      courseId,
+      sessionName,
+      startDate,
+      endDate,
+      maxTrainees,
+      location,
+      status,
+      id,
+    ],
   );
 }
 
@@ -163,40 +170,28 @@ export async function deleteTrainingSession(id) {
 // TEACHING TEAM QUERIES
 export async function getAllTeachingTeams() {
   return queryDatabase(
-    `SELECT tt.team_id, tt.course_id, c.course_name, tt.team_name, 
-            COUNT(it.instructor_id) as member_count,
-            GROUP_CONCAT(i.name SEPARATOR ', ') as members
-     FROM Teaching_Team tt
-     JOIN Course c ON tt.course_id = c.course_id
-     LEFT JOIN Instructor_Team it ON tt.team_id = it.team_id
-     LEFT JOIN Instructor i ON it.instructor_id = i.instructor_id
-     GROUP BY tt.team_id, tt.course_id, c.course_name, tt.team_name
-     ORDER BY tt.team_id`,
+    "SELECT tt.team_id, tt.course_id, c.course_name, tt.team_name, COUNT(it.instructor_id) as member_count, GROUP_CONCAT(i.name SEPARATOR ', ') as members FROM Teaching_Team tt JOIN Course c ON tt.course_id = c.course_id LEFT JOIN Instructor_Team it ON tt.team_id = it.team_id LEFT JOIN Instructor i ON it.instructor_id = i.instructor_id GROUP BY tt.team_id, tt.course_id, c.course_name, tt.team_name ORDER BY tt.team_id",
   );
 }
 
 export async function getTeamById(id) {
   return queryDatabase(
-    `SELECT tt.*, c.course_name, COUNT(it.instructor_id) as instructor_count
-     FROM Teaching_Team tt
-     JOIN Course c ON tt.course_id = c.course_id
-     LEFT JOIN Instructor_Team it ON tt.team_id = it.team_id
-     WHERE tt.team_id = ?
-     GROUP BY tt.team_id`,
+    "SELECT tt.*, c.course_name, COUNT(it.instructor_id) as instructor_count FROM Teaching_Team tt JOIN Course c ON tt.course_id = c.course_id LEFT JOIN Instructor_Team it ON tt.team_id = it.team_id WHERE tt.team_id = ? GROUP BY tt.team_id",
     [id],
   );
 }
 
 export async function addTeachingTeam(courseId, teamName) {
-  return queryDatabase("INSERT INTO Teaching_Team (course_id) VALUES (?)", [
-    courseId,
-  ]);
+  return queryDatabase(
+    "INSERT INTO Teaching_Team (course_id, team_name, created_date) VALUES (?, ?, CURRENT_DATE)",
+    [courseId, teamName],
+  );
 }
 
 export async function updateTeachingTeam(id, courseId, teamName) {
   return queryDatabase(
-    "UPDATE Teaching_Team SET course_id = ? WHERE team_id = ?",
-    [courseId, id],
+    "UPDATE Teaching_Team SET course_id = ?, team_name = ? WHERE team_id = ?",
+    [courseId, teamName, id],
   );
 }
 
@@ -207,19 +202,15 @@ export async function deleteTeachingTeam(id) {
 // TEAM MEMBERS QUERIES
 export async function getTeamMembers(teamId) {
   return queryDatabase(
-    `SELECT it.instructor_id, i.name, i.specialization, i.status
-     FROM Instructor_Team it
-     JOIN Instructor i ON it.instructor_id = i.instructor_id
-     WHERE it.team_id = ?
-     ORDER BY it.instructor_id`,
+    "SELECT it.instructor_id, i.name, i.specialization, i.status, it.role, it.join_date FROM Instructor_Team it JOIN Instructor i ON it.instructor_id = i.instructor_id WHERE it.team_id = ? ORDER BY it.instructor_id",
     [teamId],
   );
 }
 
 export async function addTeamMember(teamId, instructorId, role) {
   return queryDatabase(
-    "INSERT INTO Instructor_Team (team_id, instructor_id) VALUES (?, ?)",
-    [teamId, instructorId],
+    "INSERT INTO Instructor_Team (team_id, instructor_id, role, join_date) VALUES (?, ?, ?, CURRENT_DATE)",
+    [teamId, instructorId, role],
   );
 }
 
@@ -233,36 +224,20 @@ export async function removeTeamMember(teamId, instructorId) {
 // ENROLLMENT QUERIES
 export async function getAllEnrollments() {
   return queryDatabase(
-    `SELECT e.enrollment_id, e.trainee_id, t.name as trainee_name, 
-            e.session_id, e.course_id, c.course_name,
-            e.enrollment_date, e.completion_status, e.grade, e.attendance
-     FROM Enrollment e
-     JOIN Trainee t ON e.trainee_id = t.trainee_id
-     JOIN Course c ON e.course_id = c.course_id
-     ORDER BY e.enrollment_id`,
+    "SELECT e.enrollment_id, e.trainee_id, t.name as trainee_name, e.session_id, e.course_id, c.course_name, e.enrollment_date, e.completion_status, e.grade, e.attendance FROM Enrollment e JOIN Trainee t ON e.trainee_id = t.trainee_id JOIN Course c ON e.course_id = c.course_id ORDER BY e.enrollment_id",
   );
 }
 
 export async function getEnrollmentsBySession(sessionId) {
   return queryDatabase(
-    `SELECT e.enrollment_id, e.trainee_id, t.name as trainee_name, 
-            e.enrollment_date, e.completion_status, e.grade, e.attendance
-     FROM Enrollment e
-     JOIN Trainee t ON e.trainee_id = t.trainee_id
-     WHERE e.session_id = ?
-     ORDER BY t.name`,
+    "SELECT e.enrollment_id, e.trainee_id, t.name as trainee_name, e.enrollment_date, e.completion_status, e.grade, e.attendance FROM Enrollment e JOIN Trainee t ON e.trainee_id = t.trainee_id WHERE e.session_id = ? ORDER BY t.name",
     [sessionId],
   );
 }
 
 export async function getEnrollmentsByTrainee(traineeId) {
   return queryDatabase(
-    `SELECT e.enrollment_id, e.session_id, c.course_name,
-            e.enrollment_date, e.completion_status, e.grade, e.attendance
-     FROM Enrollment e
-     JOIN Course c ON e.course_id = c.course_id
-     WHERE e.trainee_id = ?
-     ORDER BY e.enrollment_date DESC`,
+    "SELECT e.enrollment_id, e.session_id, c.course_name, e.enrollment_date, e.completion_status, e.grade, e.attendance FROM Enrollment e JOIN Course c ON e.course_id = c.course_id WHERE e.trainee_id = ? ORDER BY e.enrollment_date DESC",
     [traineeId],
   );
 }
@@ -276,8 +251,15 @@ export async function addEnrollment(
   attendance = 0,
 ) {
   return queryDatabase(
-    "INSERT INTO Enrollment (trainee_id, course_id, session_id) VALUES (?, ?, ?)",
-    [traineeId, courseId, sessionId],
+    "INSERT INTO Enrollment (trainee_id, course_id, session_id, enrollment_date, completion_status, grade, attendance) VALUES (?, ?, ?, CURRENT_DATE, ?, ?, ?)",
+    [
+      traineeId,
+      courseId,
+      sessionId,
+      completionStatus || "Enrolled",
+      grade,
+      attendance,
+    ],
   );
 }
 
@@ -291,8 +273,16 @@ export async function updateEnrollment(
   attendance,
 ) {
   return queryDatabase(
-    "UPDATE Enrollment SET trainee_id = ?, course_id = ?, session_id = ? WHERE enrollment_id = ?",
-    [traineeId, courseId, sessionId, enrollmentId],
+    "UPDATE Enrollment SET trainee_id = ?, course_id = ?, session_id = ?, completion_status = ?, grade = ?, attendance = ? WHERE enrollment_id = ?",
+    [
+      traineeId,
+      courseId,
+      sessionId,
+      completionStatus,
+      grade,
+      attendance,
+      enrollmentId,
+    ],
   );
 }
 
@@ -306,29 +296,30 @@ export async function deleteEnrollment(enrollmentId) {
 export async function getDashboardStats() {
   try {
     const result = await queryDatabase(
-      `SELECT 
-        (SELECT COUNT(*) FROM Instructor) as instructor_count,
-        (SELECT COUNT(*) FROM Course) as course_count,
-        (SELECT COUNT(*) FROM Trainee) as trainee_count,
-        (SELECT COUNT(*) FROM Training_Session) as session_count,
-        (SELECT COUNT(*) FROM Enrollment) as enrollment_count,
-        (SELECT COUNT(*) FROM Teaching_Team) as team_count
-      `,
+      "SELECT (SELECT COUNT(*) FROM Instructor) as instructor_count, (SELECT COUNT(*) FROM Course) as course_count, (SELECT COUNT(*) FROM Trainee) as trainee_count, (SELECT COUNT(*) FROM Training_Session) as session_count, (SELECT COUNT(*) FROM Enrollment) as enrollment_count, (SELECT COUNT(*) FROM Teaching_Team) as team_count",
     );
 
-    return result.data || [];
+    if (result.success && result.data && result.data.length > 0) {
+      return result.data[0];
+    }
+    return {
+      instructor_count: 0,
+      course_count: 0,
+      trainee_count: 0,
+      session_count: 0,
+      enrollment_count: 0,
+      team_count: 0,
+    };
   } catch (error) {
     console.error("Dashboard stats error:", error);
-    return [
-      {
-        instructor_count: 0,
-        course_count: 0,
-        trainee_count: 0,
-        session_count: 0,
-        enrollment_count: 0,
-        team_count: 0,
-      },
-    ];
+    return {
+      instructor_count: 0,
+      course_count: 0,
+      trainee_count: 0,
+      session_count: 0,
+      enrollment_count: 0,
+      team_count: 0,
+    };
   }
 }
 
@@ -351,7 +342,7 @@ export async function getSessionEnrollmentCount(sessionId) {
 
 export async function checkTeamMinimumMembers(teamId) {
   return queryDatabase(
-    `SELECT COUNT(*) as count FROM Instructor_Team WHERE team_id = ?`,
+    "SELECT COUNT(*) as count FROM Instructor_Team WHERE team_id = ?",
     [teamId],
   );
 }

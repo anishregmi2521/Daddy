@@ -5,9 +5,15 @@ let connection;
 
 export async function getConnection() {
   if (!connection) {
-    connection = await mysql2.createConnection({
-      uri: env.DATABASE_URL,
-    });
+    try {
+      connection = await mysql2.createConnection({
+        uri: env.DATABASE_URL,
+      });
+      console.log("Database connected successfully");
+    } catch (error) {
+      console.error("Database connection failed:", error.message);
+      throw error;
+    }
   }
   return connection;
 }
@@ -18,7 +24,8 @@ export async function queryDatabase(sql, params = []) {
     const [results] = await conn.execute(sql, params);
     return { success: true, data: results };
   } catch (error) {
-    return { success: false, error: error.message };
+    console.error("Query error:", error.message);
+    return { success: false, error: error.message, data: [] };
   }
 }
 
